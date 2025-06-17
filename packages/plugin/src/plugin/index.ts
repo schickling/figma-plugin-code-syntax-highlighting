@@ -90,8 +90,10 @@ const getFontStyles = (availableFonts: Font[], selectedFontFamily: string): Font
     .map((_) => _.fontName)
     .filter((_) => _.family === selectedFontFamily)
     .map((_) => _.style)
-  const bold = ['Bold', 'Semibold'].find((boldish) => fontStyles.some((_) => _ === boldish))!
-  const italic = ['Italic'].find((italicish) => fontStyles.some((_) => _ === italicish))!
-  const normal = ['Regular', 'Medium'].find((normalish) => fontStyles.some((_) => _ === normalish))!
+  
+  const bold = ['Bold', 'Semibold'].find((boldish) => fontStyles.some((_) => _ === boldish)) || ''
+  const italic = ['Italic'].find((italicish) => fontStyles.some((_) => _ === italicish)) || ''
+  const normal = ['Regular', 'Medium'].find((normalish) => fontStyles.some((_) => _ === normalish)) || fontStyles[0] || 'Regular'
+  
   return { bold, italic, normal }
 }

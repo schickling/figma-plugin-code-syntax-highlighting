@@ -7,7 +7,8 @@
     "@types/react-dom": "^18.2.7",
     "monaco-editor": "0.25.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "shikiji": "^0.6.8"
   },
   "devDependencies": {
     "@types/react": "^18.2.21",

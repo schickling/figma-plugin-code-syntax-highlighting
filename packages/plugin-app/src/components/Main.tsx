@@ -9,7 +9,7 @@ import * as shiki from 'shikiji'
 import { makeExposedPromise } from '../utils'
 import { env } from '../utils/env'
 import { loadBrowserFonts, useFonts } from '../utils/fonts'
-import { useAsyncMemo, usePersistedState } from '../utils/hooks'
+import { usePersistedState, useThemeHighlighter } from '../utils/hooks'
 import { Editor } from './Editor'
 import { Sidebar } from './Sidebar'
 
@@ -45,16 +45,7 @@ const Main: React.FC = () => {
   })
   const [fontSize, setFontSize] = usePersistedState({ initialValue: 13, storageKey: 'font-size' })
 
-  const highlighter = useAsyncMemo(
-    () =>
-      shiki
-        .getHighlighter({ themes: [themeName], langs: [language] })
-        // NOTE we're returning the `themeName` and `language` here so we have a "transactional" guarantee that the
-        // highlighter is always in sync with the theme and language
-        .then((highlighter) => ({ highlighter, themeName, language })),
-    [themeName, language],
-  )
-  const isHighlighterLoading = useMemo(() => highlighter === undefined, [highlighter])
+  const { result: highlighter, isLoading: isHighlighterLoading, error: themeError } = useThemeHighlighter(themeName, language)
   const shikiTokens = useMemo(
     () =>
       highlighter?.highlighter?.codeToThemedTokens(code, { theme: highlighter.themeName, lang: highlighter.language }),
@@ -128,11 +119,36 @@ const Main: React.FC = () => {
   if (fontRes.isLoading || isHighlighterLoading) {
     return (
       <div className="flex items-center justify-center w-full h-full">
-        <div className="flex items-center space-x-1 text-sm text-gray-700">
-          <div className="transform scale-75">
-            <Icon className="animate-spin fix-icon" name="spinner" />
+        <div className="flex flex-col items-center space-y-2 text-sm text-gray-700">
+          <div className="flex items-center space-x-1">
+            <div className="transform scale-75">
+              <Icon className="animate-spin fix-icon" name="spinner" />
+            </div>
+            <div>Loading {isHighlighterLoading ? `theme: ${themeName}` : 'fonts'}...</div>
           </div>
-          <div>Loading ...</div>
+          {themeError && (
+            <div className="text-xs text-orange-600 text-center max-w-xs">
+              {themeError}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  // If there's a theme error but we're not loading, show an error state
+  if (themeError && !highlighter) {
+    return (
+      <div className="flex items-center justify-center w-full h-full">
+        <div className="flex flex-col items-center space-y-2 text-sm text-red-600 text-center">
+          <div>❌ Theme Loading Failed</div>
+          <div className="text-xs max-w-xs">{themeError}</div>
+          <button 
+            onClick={() => window.location.reload()} 
+            className="px-3 py-1 text-xs bg-red-100 border border-red-300 rounded hover:bg-red-200"
+          >
+            Reload Plugin
+          </button>
         </div>
       </div>
     )

@@ -77,7 +77,7 @@ export const run = async ({
           : tokenFontStyle === FontStyle.Italic
           ? fontStyles.italic
           : fontStyles.normal
-      if (fontStyle !== fontStyles.normal) {
+      if (fontStyle !== fontStyles.normal && fontStyle) {
         textNode.setRangeFontName(currentCharOffset, newOffset, {
           family: fontFamily,
           style: fontStyle,

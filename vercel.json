@@ -1,5 +1,7 @@
 {
   "github": {
     "silent": true
-  }
+  },
+  "installCommand": "pnpm install",
+  "buildCommand": "cd packages/plugin-app && pnpm run build"
 }
